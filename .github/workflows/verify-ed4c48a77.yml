@@ -1,0 +1,25 @@
+name: Verify CollectionUtilsTest
+on:
+  push:
+    branches: ['verify-ed4c48a77']
+    paths: ['.github/workflows/verify-ed4c48a77.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.repository == 'alvin61401-byte/dubbo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 'ed4c48a77a717c399c43b741c6a83a835140fdc1'
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run focused tests
+        run: |
+          test "$(git rev-parse HEAD)" = 'ed4c48a77a717c399c43b741c6a83a835140fdc1'
+          mvn -B -ntp -pl dubbo-common -am -Dsurefire.failIfNoSpecifiedTests=false -Dtest=CollectionUtilsTest test
